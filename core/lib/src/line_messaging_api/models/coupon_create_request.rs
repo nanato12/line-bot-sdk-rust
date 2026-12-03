@@ -1,18 +1,18 @@
 /*
-* Copyright (C) 2016 LINE Corp.
-*
-* Licensed under the Apache License, Version 2.0 (the "License");
-* you may not use this file except in compliance with the License.
-* You may obtain a copy of the License at
-*
-*     http://www.apache.org/licenses/LICENSE-2.0
-*
-* Unless required by applicable law or agreed to in writing, software
-* distributed under the License is distributed on an "AS IS" BASIS,
-* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-* See the License for the specific language governing permissions and
-* limitations under the License.
-*/
+ * Copyright (C) 2016 LINE Corp.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 /*
  * LINE Messaging API
@@ -27,7 +27,7 @@
 use crate::line_messaging_api::models;
 use serde::{Deserialize, Serialize};
 
-/// CouponCreateRequest : Request object for creating a coupon. Contains all configurable coupon properties.
+/// CouponCreateRequest : Request object for creating a coupon. Contains all configurable coupon properties. Specify the coupon period using one of these patterns: - endTimestamp - acquireEndTimestamp with expirationDay - expirationDay only - no period fields
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CouponCreateRequest {
     #[serde(rename = "acquisitionCondition")]
@@ -41,9 +41,18 @@ pub struct CouponCreateRequest {
     /// Detailed description of the coupon. Displayed to users.
     #[serde(rename = "description", skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    /// Coupon expiration time (epoch seconds). Coupon cannot be used after this time.
-    #[serde(rename = "endTimestamp")]
-    pub end_timestamp: i64,
+    /// End time for coupon acquisition and usage (epoch seconds). Users can acquire and use the coupon until this time. Do not specify with acquireEndTimestamp or expirationDay.
+    #[serde(rename = "endTimestamp", skip_serializing_if = "Option::is_none")]
+    pub end_timestamp: Option<i64>,
+    /// End time for coupon acquisition (epoch seconds). Acquisition has no end time when this field is omitted. Specify with expirationDay, and do not specify with endTimestamp.
+    #[serde(
+        rename = "acquireEndTimestamp",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub acquire_end_timestamp: Option<i64>,
+    /// Number of days a ticket remains usable after acquisition. The ticket expires at the end of the day this many days after it is acquired.
+    #[serde(rename = "expirationDay", skip_serializing_if = "Option::is_none")]
+    pub expiration_day: Option<i32>,
     /// URL of the main image representing the coupon. Displayed in the coupon list.
     #[serde(rename = "imageUrl", skip_serializing_if = "Option::is_none")]
     pub image_url: Option<String>,
@@ -70,10 +79,9 @@ pub struct CouponCreateRequest {
 }
 
 impl CouponCreateRequest {
-    /// Request object for creating a coupon. Contains all configurable coupon properties.
+    /// Request object for creating a coupon. Contains all configurable coupon properties. Specify the coupon period using one of these patterns: - endTimestamp - acquireEndTimestamp with expirationDay - expirationDay only - no period fields
     pub fn new(
         acquisition_condition: models::AcquisitionConditionRequest,
-        end_timestamp: i64,
         max_use_count_per_ticket: i32,
         start_timestamp: i64,
         title: String,
@@ -85,7 +93,9 @@ impl CouponCreateRequest {
             barcode_image_url: None,
             coupon_code: None,
             description: None,
-            end_timestamp,
+            end_timestamp: None,
+            acquire_end_timestamp: None,
+            expiration_day: None,
             image_url: None,
             max_use_count_per_ticket,
             start_timestamp,

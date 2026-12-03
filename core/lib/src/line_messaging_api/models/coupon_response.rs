@@ -1,18 +1,18 @@
 /*
-* Copyright (C) 2016 LINE Corp.
-*
-* Licensed under the Apache License, Version 2.0 (the "License");
-* you may not use this file except in compliance with the License.
-* You may obtain a copy of the License at
-*
-*     http://www.apache.org/licenses/LICENSE-2.0
-*
-* Unless required by applicable law or agreed to in writing, software
-* distributed under the License is distributed on an "AS IS" BASIS,
-* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-* See the License for the specific language governing permissions and
-* limitations under the License.
-*/
+ * Copyright (C) 2016 LINE Corp.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 /*
  * LINE Messaging API
@@ -44,9 +44,18 @@ pub struct CouponResponse {
     /// Detailed description of the coupon. Displayed to users.
     #[serde(rename = "description", skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    /// Coupon expiration time (epoch seconds). Coupon cannot be used after this time.
+    /// End time for coupon usage (epoch seconds). Contains the endTimestamp specified at creation, or a future timestamp when endTimestamp was omitted.
     #[serde(rename = "endTimestamp", skip_serializing_if = "Option::is_none")]
     pub end_timestamp: Option<i64>,
+    /// End time for coupon acquisition (epoch seconds). Null when acquisition has no end time.
+    #[serde(
+        rename = "acquireEndTimestamp",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub acquire_end_timestamp: Option<i64>,
+    /// Number of days a ticket remains usable after acquisition. Null when the coupon does not expire based on the ticket acquisition date.
+    #[serde(rename = "expirationDay", skip_serializing_if = "Option::is_none")]
+    pub expiration_day: Option<i32>,
     /// URL of the main image representing the coupon. Displayed in the coupon list.
     #[serde(rename = "imageUrl", skip_serializing_if = "Option::is_none")]
     pub image_url: Option<String>,
@@ -99,6 +108,8 @@ impl CouponResponse {
             coupon_code: None,
             description: None,
             end_timestamp: None,
+            acquire_end_timestamp: None,
+            expiration_day: None,
             image_url: None,
             max_acquire_count: None,
             max_use_count_per_ticket: None,
